@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
 
-title: "CalmWindPatches: Detection and analysis of oceanic calm-wind patches"
+title: "Calm winds in the Northern Indian Ocean: spatial characteristics, environmental signatures, and long-term variability"
 
 type: software
 
@@ -11,7 +11,7 @@ authors:
 
 version: 1.0.0
 
-repository-code: "https://github.com/SagiMaor/CalmWindPatches"
+repository-code: "https://github.com/SagiMaor/Calm-Winds-Northern-Indian-Ocean"
 
 license: MIT
 
