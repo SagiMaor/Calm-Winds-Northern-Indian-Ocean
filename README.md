@@ -1,4 +1,4 @@
-# CalmWindPatches
+# Calm Winds In the Northern Indian Ocean
 
 Python code accompanying the study *Calm winds in the Northern Indian Ocean: spatial characteristics, environmental signatures, and long-term variability* (Maor et al.).
 
