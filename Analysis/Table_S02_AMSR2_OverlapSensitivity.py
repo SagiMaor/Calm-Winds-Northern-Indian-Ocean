@@ -121,7 +121,13 @@ def analyze(df, binary, lat, lon, timeline):
             st[label] += ev['steps'] >= cutoff
         if not (START_YEAR <= ev['start'].year <= END_YEAR):
             return
-        if not inside(ev['core'], lat, lon):
+
+        origin_lat, origin_lon = ev['origin']
+
+        if not (
+            LAT_MIN <= origin_lat <= LAT_MAX
+            and LON_MIN <= origin_lon <= LON_MAX
+        ):
             return
         st['n'] += 1
         st['h12'] += ev['steps'] >= 2
@@ -165,14 +171,32 @@ def analyze(df, binary, lat, lon, timeline):
                         best_idx, best_overlap, best_core = idx, len(common), common
                 if best_overlap >= k:
                     used.add(best_idx)
-                    next_active.append({'core': best_core, 'box': patches[best_idx][1],
-                                        'steps': ev['steps']+1, 'start': ev['start']})
+                    
+                    next_active.append({
+                        'core': best_core,
+                        'box': patches[best_idx][1],
+                        'steps': ev['steps'] + 1,
+                        'start': ev['start'],
+                        'origin': ev['origin']
+                    })
+                    
                 else:
                     finish(ev, st)
             for idx, (pix, box) in enumerate(patches):
                 if idx not in used:
-                    next_active.append({'core': pix.copy(), 'box': box,
-                                        'steps': 1, 'start': key[0]})
+                   
+                    next_active.append({
+                        'core': pix.copy(),
+                        'box': box,
+                        'steps': 1,
+                        'start': key[0],
+                        'origin': (
+                            float(np.mean(lat[np.fromiter(pix, dtype=np.int64) // nx])),
+                            float(np.mean(
+                                ((lon[np.fromiter(pix, dtype=np.int64) % nx] + 180) % 360) - 180
+                            ))
+                        )
+                    })
             st['active'] = next_active
         if step % 500 == 0:
             print(f'Processed {step:,}/{len(timeline):,} passes', flush=True)
@@ -188,7 +212,7 @@ def main():
     timeline = build_timeline(df, totals)
     print(f'Observation passes: {len(timeline):,}')
     states = analyze(df, binary, lat, lon, timeline)
-    print(f'\nTable S2: start years {START_YEAR}-{END_YEAR}; final persistent-core centroid in IO')
+    print(f'\nTable S2: start years {START_YEAR}-{END_YEAR}; event origin in IO')
     print('Overlap  Events  >=12h (%)  >=24h (%)  >=48h (%)  Reference events')
     for k, st in states.items():
         n = st['n']
